@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6D8A70">
+<title>Bulletin de la semaine — classe de maternelle</title>
+<style>
+/* ============================================================
+   Bulletin de la semaine — application autonome (un seul fichier)
+   Palette : encre noire/gris, un seul accent vert sauge (#6D8A70)
+   ============================================================ */
+:root{
+  --ink:#1b1b1a;
+  --grey:#6a6a64;
+  --grey-soft:#9a9a93;
+  --line:#dcd9d1;
+  --sage:#6D8A70;
+  --sage-dark:#4f6b53;
+  --sage-soft:#edf2ed;
+  --paper:#ffffff;
+  --bg:#f3f1ec;
+  --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,h4,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.1px}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:16px;color:inherit}
+.hidden{display:none !important}
+.warn{margin:14px 18px 0;padding:12px 14px;border-radius:12px;background:#fbf3f2;border:1px solid #e3cdc9;color:#7d3b34;font-size:13.5px;line-height:1.4}
+
+/* ---------- structure de l'application ---------- */
+.app{max-width:780px;margin:0 auto;padding:0 0 104px}
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:14px 18px;background:rgba(243,241,236,.96);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.topbar h1{margin:0;font-size:20px;line-height:1.2}
+.topbar .sub{font-size:12px;color:var(--grey);margin-top:2px}
+.topbar .grow{flex:1;min-width:0}
+.iconbtn{
+  min-width:48px;height:48px;border-radius:12px;border:1px solid var(--line);
+  background:var(--paper);display:inline-flex;align-items:center;justify-content:center;
+  font-size:18px;padding:0 12px;
+}
+.iconbtn:active{background:var(--sage-soft)}
+.screen{padding:16px 18px 0}
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;
+}
+.card.tight{padding:0;overflow:hidden}
+.card h2{margin:0 0 4px;font-size:17px}
+.card .lead{color:var(--grey);font-size:14px;margin:0 0 12px}
+.muted{color:var(--grey);font-size:14px}
+.small{font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap{flex-wrap:wrap}
+.spacer{flex:1}
+
+/* ---------- boutons ---------- */
+.btn{
+  min-height:52px;padding:0 18px;border-radius:12px;border:1px solid var(--line);
+  background:var(--paper);font-size:16px;display:inline-flex;align-items:center;
+  justify-content:center;gap:8px;text-align:center;line-height:1.2;
+}
+.btn:active{background:var(--sage-soft)}
+.btn.primary{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
+.btn.primary:active{background:var(--sage-dark)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--sage-dark);font-weight:600;padding:0 10px;min-height:44px}
+.btn.danger{color:#8c3a34;border-color:#e3cdc9;background:#fbf3f2}
+.btn.block{display:flex;width:100%}
+.btn.sm{min-height:44px;font-size:14px;padding:0 14px;border-radius:11px}
+
+/* ---------- champs ---------- */
+label.field{display:block;margin-bottom:12px}
+label.field span.lbl{display:block;font-size:13px;color:var(--grey);margin-bottom:5px}
+input[type=text],input[type=date],textarea,select{
+  width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;
+  padding:12px 14px;min-height:50px;
+}
+textarea{resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--sage);outline-offset:1px;border-color:var(--sage)}
+
+/* ---------- onglets du bas ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
+  background:rgba(255,255,255,.98);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(6px);
+}
+.tabbar button{
+  flex:1;background:none;border:0;padding:9px 4px 10px;min-height:58px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:11.5px;color:var(--grey);
+}
+.tabbar button .ico{line-height:0}
+.tabbar button .ico svg{width:23px;height:23px}
+.iconbtn svg{width:22px;height:22px}
+.list .mini svg{width:19px;height:19px}
+.tabbar button.on{color:var(--sage-dark);font-weight:700}
+.tabbar button.on .ico{color:var(--sage)}
+
+/* ---------- listes d'enfants ---------- */
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 14px;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .name{
+  flex:1;min-width:0;text-align:left;background:none;border:0;padding:14px 4px;
+  font-size:17px;min-height:52px;display:flex;align-items:center;gap:10px;
+}
+.list .name .dot{width:7px;height:7px;border-radius:50%;background:var(--sage);flex:none;opacity:0}
+.list .name.done .dot{opacity:1}
+.list .mini{
+  width:44px;height:44px;border-radius:11px;border:1px solid transparent;background:transparent;
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--grey);
+}
+.list .mini:active{background:var(--sage-soft)}
+.empty{padding:22px 16px;text-align:center;color:var(--grey);font-size:15px}
+
+/* ---------- semaines ---------- */
+.weekcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.weeknav{display:flex;align-items:center;gap:8px}
+.weeknav .wlabel{flex:1;text-align:center}
+.weeknav .wlabel .wk{font-family:Georgia,serif;font-size:22px;font-weight:600;line-height:1.1}
+.weeknav .wlabel .wr{font-size:13px;color:var(--grey);margin-top:3px}
+.arrowbtn{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:19px}
+.arrowbtn:active{background:var(--sage-soft)}
+
+/* ---------- fiche : assiduité ---------- */
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.day{
+  border:1px solid var(--line);border-radius:12px;background:#fff;
+  padding:8px 2px 9px;min-height:78px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.day .dl{font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:.4px}
+.day .dn{font-size:10.5px;color:var(--grey-soft)}
+.day .mk{font-family:Georgia,serif;font-size:20px;font-weight:600;line-height:1.1;color:var(--grey-soft)}
+.day[data-m="P"]{background:var(--sage-soft);border-color:var(--sage)}
+.day[data-m="P"] .mk{color:var(--sage-dark)}
+.day[data-m="A"]{background:#eceae5;border-color:#c9c6bd}
+.day[data-m="A"] .mk{color:#5c5c56}
+.day[data-m="R"]{background:#fff;border-color:var(--ink);border-width:1.5px}
+.day[data-m="R"] .mk{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--grey);margin-top:10px}
+.legend b{color:var(--ink);font-weight:600}
+
+/* ---------- fiche : domaines ---------- */
+.dom{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:12px}
+.dom h3{margin:0;font-size:17px}
+.dom .desc{color:var(--grey);font-size:13px;font-style:italic;margin:3px 0 12px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.lvl{
+  min-height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;
+  font-size:13.5px;padding:4px 2px;line-height:1.15;
+}
+.lvl.on{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{
+  min-height:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);
+  background:#fff;font-size:13.5px;display:inline-flex;align-items:center;
+}
+.chip.on{background:var(--sage-soft);border-color:var(--sage);color:var(--sage-dark);font-weight:600}
+.kwrow{display:flex;gap:7px;margin-top:9px}
+.kwrow input{flex:1;min-height:46px}
+.genlabel{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:12.5px;color:var(--grey)}
+.genlabel .line{flex:1;height:1px;background:var(--line)}
+.genbox textarea{border-color:var(--sage);background:#fcfdfc;min-height:88px}
+.edited{color:var(--sage-dark);font-weight:600}
+
+/* ---------- aperçu / impression ---------- */
+.pvhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pvhead select{max-width:100%;min-height:48px}
+.sheetwrap{overflow:hidden;margin-bottom:18px;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.13);background:#fff}
+.sheet{transform-origin:top left;background:#fff}
+
+/* page A4 du bulletin */
+.page{
+  width:210mm;min-height:297mm;padding:15mm 16mm 13mm;background:#fff;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:11pt;line-height:1.5;display:flex;flex-direction:column;
+}
+.page + .page{margin-top:18px}
+.p-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;
+  border-bottom:1px solid var(--line);padding-bottom:3.2mm}
+.p-head .ecole{font-family:Georgia,serif;font-size:12.8pt;font-weight:600}
+.p-head .ecole small{display:block;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+  font-size:8.4pt;color:var(--grey);font-weight:400;letter-spacing:.5px;text-transform:uppercase;margin-top:1.2mm}
+.p-head .sem{text-align:right;font-size:9.2pt;color:var(--grey);line-height:1.4}
+.p-head .sem b{color:var(--ink);font-size:10.2pt}
+.bandeau{display:flex;align-items:baseline;justify-content:space-between;gap:6mm;margin:6.5mm 0 6mm}
+.bandeau .prenom{font-family:Georgia,serif;font-size:24pt;line-height:1.05;letter-spacing:.2px}
+.bandeau .meta{display:flex;gap:6mm;font-size:8.8pt;color:var(--grey);text-align:right}
+.bandeau .meta span b{display:block;color:var(--ink);font-size:9.8pt;font-weight:600}
+.p-sec{margin-bottom:6.5mm}
+.p-sec > h4{margin:0 0 2.4mm;font-family:Georgia,serif;font-size:9.6pt;font-weight:600;
+  letter-spacing:1.2px;text-transform:uppercase;color:var(--sage-dark)}
+.p-days{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm}
+.p-day{border:1px solid var(--line);border-radius:2mm;padding:2.7mm 0 2.1mm;text-align:center}
+.p-day .d{font-size:7.8pt;letter-spacing:.5px;text-transform:uppercase;color:var(--grey)}
+.p-day .m{font-family:Georgia,serif;font-size:15pt;line-height:1.15;margin-top:.9mm}
+.p-day[data-m="P"]{background:var(--sage-soft);border-color:var(--sage)}
+.p-day[data-m="P"] .m{color:var(--sage-dark)}
+.p-day[data-m="A"]{background:#eeece7;border-color:#cfccc3}
+.p-day[data-m="R"]{border-color:var(--ink);border-width:.5mm}
+.p-legend{font-size:8pt;color:var(--grey);margin-top:2.2mm}
+.p-dom{border-top:1px solid var(--line);padding-top:4.4mm;margin-bottom:5.6mm}
+.p-dom .dhead{display:flex;align-items:baseline;justify-content:space-between;gap:4mm}
+.p-dom h3{margin:0;font-family:Georgia,serif;font-size:12.8pt;font-weight:600}
+.p-dom .ddesc{font-size:8.6pt;color:var(--grey);font-style:italic;margin:1.1mm 0 2.6mm}
+.p-scale{display:flex;gap:1.6mm;flex:none}
+.p-scale span{font-size:7.5pt;color:#b3b1aa;border:1px solid var(--line);border-radius:6mm;
+  padding:.8mm 2.2mm;white-space:nowrap;letter-spacing:.2px}
+.p-scale span.on{color:#fff;background:var(--sage);border-color:var(--sage);font-weight:600}
+.p-sentence{margin:0;font-size:11.2pt;line-height:1.55}
+.p-mot{border:1px solid var(--line);border-left:1.2mm solid var(--sage);border-radius:0 2mm 2mm 0;
+  padding:4.6mm 5mm;background:#fbfcfa;margin-top:1.4mm}
+.p-mot h4{margin:0 0 2.2mm;font-family:Georgia,serif;font-size:9.6pt;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--sage-dark)}
+.p-mot p{margin:0;font-size:10.6pt;line-height:1.55}
+.p-foot{margin-top:auto;padding-top:7mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm}
+.p-foot .date{font-size:9.2pt;color:var(--grey)}
+.p-foot .sig{text-align:right;font-size:8.8pt;color:var(--grey);min-width:60mm}
+.p-foot .sig .line{margin-top:11mm;border-top:1px solid var(--grey-soft);padding-top:1mm}
+.p-empty{color:#b3b1aa;font-style:italic;font-size:9.4pt}
+
+/* ---------- feuille modale ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(20,20,18,.42);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 4px;font-size:18px}
+.modal .lead{color:var(--grey);font-size:14px;margin:0 0 14px}
+.modal .actions{display:flex;gap:10px;margin-top:6px}
+.modal .actions .btn{flex:1}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:98px;transform:translateX(-50%) translateY(12px);
+  background:#26302a;color:#fff;padding:10px 16px;border-radius:22px;font-size:13.5px;
+  opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:70;max-width:88vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- écran large ---------- */
+@media (min-width:720px){
+  .screen{padding:22px 24px 0}
+  .topbar{padding:18px 24px}
+}
+
+/* ============================================================
+   IMPRESSION — A4, un enfant par page
+   ============================================================ */
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff !important}
+  .topbar, .tabbar, #toast, .modal-bg{display:none !important}
+  body > .app{display:block !important;max-width:none !important;padding:0 !important}
+  .app > .screen{display:none !important}
+  .app > #screen-apercu{display:block !important;padding:0 !important}
+  #screen-apercu > *:not(#print-root){display:none !important}
+  .noPrint{display:none !important}
+  #print-root{display:block !important;margin:0 !important;padding:0 !important}
+  .sheetwrap{overflow:visible !important;box-shadow:none !important;border-radius:0 !important;
+    margin:0 !important;background:#fff !important;height:auto !important}
+  .sheet{transform:none !important;width:auto !important}
+  .page{width:210mm;height:297mm;min-height:0;margin:0 !important;page-break-after:always;break-after:page;overflow:hidden}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  body[data-print-child] .page:not([data-print-match]){display:none !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="storage-warn" class="warn hidden" role="alert">
+    <b>Enregistrement automatique indisponible.</b>
+    Cet appareil bloque le stockage local pour ce fichier. Le travail reste à l'écran,
+    mais il faut utiliser <b>Exporter (.json)</b> avant de fermer la page.
+  </div>
+
+  <!-- ============ ENFANTS ============ -->
+  <section class="screen" id="screen-enfants">
+    <div class="topbar">
+      <div class="grow">
+        <h1>Enfants</h1>
+        <div class="sub" id="enfants-sub">Classe de maternelle</div>
+      </div>
+      <button class="iconbtn" id="btn-settings" aria-label="Réglages de la classe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 14.2a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V20a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H4a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H10a1.7 1.7 0 0 0 1.03-1.56V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V10a1.7 1.7 0 0 0 1.56 1.03H20a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.17z"/></svg></button>
+    </div>
+
+    <div class="card" id="class-card">
+      <h2 id="class-title">Classe</h2>
+      <p class="lead" id="class-summary">École, classe, groupe et nom de l'enseignante.</p>
+      <button class="btn sm" id="btn-settings-2">Modifier les réglages</button>
+    </div>
+
+    <div class="card tight">
+      <div class="row" style="padding:14px 14px 6px 16px">
+        <h2 style="margin:0">Liste des enfants <span class="muted" id="kids-count"></span></h2>
+      </div>
+      <ul class="list" id="kids-list"></ul>
+      <div class="empty hidden" id="kids-empty">
+        Aucun enfant pour l'instant.<br>Ajoutez le premier avec le bouton ci-dessous.
+      </div>
+      <div style="padding:12px 14px 16px">
+        <button class="btn primary block" id="btn-add-child">+ Ajouter un enfant</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <p class="lead">Tout est enregistré sur cet appareil. Exportez un fichier pour garder une copie ou changer de téléphone.</p>
+      <div class="row wrap" style="gap:10px">
+        <button class="btn sm" id="btn-export">Exporter (.json)</button>
+        <button class="btn sm" id="btn-import">Importer un fichier</button>
+        <input type="file" id="file-import" accept="application/json,.json" class="hidden">
+      </div>
+      <p class="small muted" id="save-note" style="margin:12px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- ============ SEMAINE ============ -->
+  <section class="screen hidden" id="screen-semaine">
+    <div class="topbar">
+      <div class="grow">
+        <h1>Semaine</h1>
+        <div class="sub">Choisissez la semaine, puis ouvrez la fiche d'un enfant.</div>
+      </div>
+    </div>
+
+    <div class="weekcard">
+      <div class="weeknav">
+        <button class="arrowbtn" id="wk-prev" aria-label="Semaine précédente">‹</button>
+        <div class="wlabel">
+          <div class="wk" id="wk-number">Semaine —</div>
+          <div class="wr" id="wk-range"></div>
+        </div>
+        <button class="arrowbtn" id="wk-next" aria-label="Semaine suivante">›</button>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn sm block" id="wk-today">Revenir à la semaine en cours</button>
+      </div>
+      <label class="field" style="margin:14px 0 0">
+        <span class="lbl">Choisir une semaine</span>
+        <select id="wk-select"></select>
+      </label>
+    </div>
+
+    <div class="card tight">
+      <div class="row" style="padding:14px 14px 4px 16px">
+        <h2 style="margin:0">Fiches de la semaine</h2>
+      </div>
+      <ul class="list" id="week-list"></ul>
+      <div class="empty hidden" id="week-empty">
+        Ajoutez des enfants dans l'onglet « Enfants » pour commencer.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>À propos des semaines</h2>
+      <p class="lead" style="margin-bottom:0">
+        La semaine affichée suit le calendrier (numéro de semaine ISO, du lundi au vendredi).
+        Chaque fiche est enregistrée pour la semaine choisie : vous pouvez revenir plus tard sur une semaine passée.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ FICHE ENFANT ============ -->
+  <section class="screen hidden" id="screen-fiche">
+    <div class="topbar">
+      <button class="iconbtn" id="fiche-back" aria-label="Retour">‹</button>
+      <div class="grow">
+        <h1 id="fiche-name">Enfant</h1>
+        <div class="sub" id="fiche-week"></div>
+      </div>
+      <button class="iconbtn" id="fiche-preview" aria-label="Aperçu de la fiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 12S6 5.6 12 5.6 21.6 12 21.6 12 18 18.4 12 18.4 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.9"/></svg></button>
+    </div>
+
+    <div class="card">
+      <h2>Assiduité</h2>
+      <p class="lead">Touchez un jour pour changer : présent, absent ou retard.</p>
+      <div class="days" id="fiche-days"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" id="btn-all-present">Tout présent</button>
+        <button class="btn sm" id="btn-clear-days">Effacer</button>
+      </div>
+      <div class="legend">
+        <span><b>P</b> présent</span><span><b>A</b> absent</span><span><b>R</b> retard</span>
+      </div>
+    </div>
+
+    <div id="fiche-domains"></div>
+
+    <div class="card">
+      <h2>Mot personnel de l'enseignante</h2>
+      <p class="lead">Une phrase de clôture, modifiable librement.</p>
+      <textarea id="fiche-closing" rows="3" placeholder="Mot personnel…"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" id="btn-regen-closing">Proposer une autre phrase</button>
+        <span class="small muted" id="closing-state"></span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:8px">
+      <button class="btn primary block" id="fiche-goto-preview">Voir l'aperçu et imprimer</button>
+    </div>
+  </section>
+
+  <!-- ============ APERÇU / IMPRIMER ============ -->
+  <section class="screen hidden" id="screen-apercu">
+    <div class="topbar noPrint">
+      <div class="grow">
+        <h1>Aperçu</h1>
+        <div class="sub" id="apercu-sub">Bulletin prêt à imprimer</div>
+      </div>
+    </div>
+
+    <div class="pvhead noPrint">
+      <select id="apercu-select" aria-label="Choisir ce qu'il faut imprimer"></select>
+      <button class="btn primary" id="btn-print">Imprimer</button>
+    </div>
+    <p class="small muted noPrint" id="apercu-note" style="margin:0 0 14px"></p>
+
+    <div id="print-root"></div>
+  </section>
+</div>
+
+<nav class="tabbar noPrint" id="tabbar">
+  <button data-screen="enfants" class="on"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.2"/><path d="M3.8 19.5c0-3.1 2.6-5.2 5.7-5.2s5.7 2.1 5.7 5.2"/><circle cx="17.6" cy="9.2" r="2.2"/><path d="M16.6 14.6c2.4.2 4 1.9 4 4.3"/></svg></span>Enfants</button>
+  <button data-screen="semaine"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.2" width="17" height="15.3" rx="2.6"/><path d="M8 3.4v3.4M16 3.4v3.4M3.5 10.2h17"/></svg></span>Semaine</button>
+  <button data-screen="apercu"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 8.2V4.2h9.6v4"/><rect x="3.8" y="8.2" width="16.4" height="7.2" rx="2.2"/><path d="M7.2 14.6h9.6v5.2H7.2z"/></svg></span>Aperçu</button>
+</nav>
+
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ============================================================
+   1. Contenu : domaines, échelles, réservoirs de phrases
+   ------------------------------------------------------------
+   Les gabarits contiennent {kw} : emplacement des mots-clés saisis
+   par l'enseignante (toujours un groupe nominal avec son article,
+   par ex. « les puzzles »). Les gabarits sans {kw} servent quand
+   aucun mot-clé n'a été saisi.
+   ============================================================ */
+
+const LEVELS = [
+  { id: "acquis",     label: "Acquis" },
+  { id: "encours",    label: "En cours" },
+  { id: "encourager", label: "À encourager" }
+];
+const LEVEL_LABEL = { acquis: "Acquis", encours: "En cours", encourager: "À encourager" };
+
+const DOMAINS = [
+  {
+    id: "participation",
+    label: "Participation",
+    desc: "Prise de part aux activités, aux projets et à la vie du groupe.",
+    chips: ["les ateliers", "les projets de la classe", "les comptines",
+            "les jeux collectifs", "les activités dirigées", "le coin jeux"],
+    pool: {
+      acquis: [
+        "Participe avec plaisir et régularité aux activités proposées, notamment {kw}.",
+        "Montre un réel intérêt pour les activités collectives et y trouve sa place avec aisance, en particulier {kw}.",
+        "S'investit avec enthousiasme dans les activités de la semaine, {kw} en tête.",
+        "Apprécie particulièrement les temps d'activité, notamment {kw}.",
+        "S'engage volontiers dans les activités du groupe et prend une part active aux projets de la classe.",
+        "Prend des initiatives dans les ateliers et entraîne le groupe dans son élan.",
+        "Répond présent dans toutes les activités et va au bout de ce qui est proposé.",
+        "Soutient l'attention du groupe et participe sans qu'on ait besoin de le solliciter."
+      ],
+      encours: [
+        "Prend part aux ateliers du groupe, surtout {kw}, et gagne en régularité.",
+        "S'engage dans les activités qui lui parlent, notamment {kw} ; l'élan se poursuit avec un peu d'accompagnement.",
+        "Participe plus volontiers quand on propose {kw}.",
+        "Montre un intérêt croissant pour les activités, en particulier {kw}.",
+        "Participe aux activités proposées, avec un intérêt qui s'installe au fil des jours.",
+        "Suit les activités de la classe et y participe de mieux en mieux.",
+        "Entre volontiers dans les activités dirigées ; les temps plus libres demandent encore un peu de soutien.",
+        "Participe quand la consigne est claire et que l'adulte reste proche ; l'autonomie dans l'atelier se construit."
+      ],
+      encourager: [
+        "Observe beaucoup avant de se lancer ; un petit pas de plus vers le groupe serait précieux, notamment {kw}.",
+        "Entre dans l'activité quand elle propose {kw} ; les autres temps restent à conquérir.",
+        "Se montre plus disponible quand on lui présente {kw}.",
+        "Prend part aux activités par courts moments, surtout {kw}.",
+        "Entre dans les activités quand on l'y invite ; l'engagement personnel reste à encourager.",
+        "Participe aux activités accompagné par un adulte ; l'élan personnel est encore à soutenir.",
+        "Les temps collectifs restent difficiles à investir ; nous continuons à inviter avec douceur.",
+        "A besoin d'un cadre très contenant pour s'engager ; les propositions courtes et concrètes aident beaucoup."
+      ]
+    }
+  },
+  {
+    id: "langage",
+    label: "Langage et communication",
+    desc: "Compréhension, expression orale, vocabulaire et écoute.",
+    chips: ["les histoires", "les albums", "les comptines",
+            "le vocabulaire de la semaine", "les échanges du groupe", "les consignes"],
+    pool: {
+      acquis: [
+        "Raconte un événement vécu dans l'ordre et réemploie le vocabulaire travaillé, notamment {kw}.",
+        "Enrichit son vocabulaire et l'utilise à bon escient, en particulier {kw}.",
+        "Prend la parole avec plaisir et beaucoup d'à-propos, notamment {kw}.",
+        "Réemploie à bon escient les mots découverts, en particulier {kw}.",
+        "S'exprime par des phrases claires et se fait comprendre sans difficulté.",
+        "Écoute les histoires avec attention et reformule ce qui a été compris.",
+        "Prend la parole dans le groupe avec assurance et aime partager ses découvertes.",
+        "Comprend les consignes du premier coup et les redit avec ses propres mots."
+      ],
+      encours: [
+        "Se fait comprendre et gagne en précision, notamment {kw}.",
+        "Réemploie de plus en plus les mots nouveaux, surtout {kw}.",
+        "S'appuie sur {kw} pour raconter ce qui a été vécu.",
+        "Le vocabulaire s'installe au fil des activités, notamment {kw}.",
+        "S'exprime par des phrases courtes, de plus en plus complètes ; le vocabulaire s'installe.",
+        "Écoute les histoires et participe aux échanges du groupe avec un peu d'aide.",
+        "Raconte avec le soutien de l'adulte et complète peu à peu ses phrases.",
+        "Comprend les consignes simples ; les plus longues demandent encore une reformulation."
+      ],
+      encourager: [
+        "Comprend les consignes simples ; l'expression orale reste à encourager, notamment {kw}.",
+        "Se sent plus à l'aise pour parler pendant {kw}.",
+        "Nous nous appuyons sur {kw} pour aider à nommer ce qui est vu.",
+        "Nomme quelques mots, surtout {kw}.",
+        "S'exprime surtout par gestes et par mots isolés ; nous encourageons à dire avec des phrases.",
+        "A besoin qu'on l'invite à prendre la parole ; les mots viennent mieux en petit groupe.",
+        "Parle peu devant le groupe ; les échanges en tête-à-tête aident à trouver les mots.",
+        "L'attention pendant les histoires est encore courte ; les albums courts et répétés soutiennent l'écoute."
+      ]
+    }
+  },
+  {
+    id: "motricite",
+    label: "Motricité",
+    desc: "Motricité globale et fine : gestes, équilibre, manipulation.",
+    chips: ["le graphisme", "les puzzles", "le découpage",
+            "les parcours de motricité", "la pâte à modeler", "le dessin"],
+    pool: {
+      acquis: [
+        "Manie les outils avec précision et contrôle son geste, notamment {kw}.",
+        "Aime les activités de motricité et y montre une belle maîtrise, en particulier {kw}.",
+        "Réalise des gestes précis et soignés pendant {kw}.",
+        "Se montre très habile avec {kw}.",
+        "Coordonne ses gestes avec aisance, en motricité globale comme en motricité fine.",
+        "Se déplace avec équilibre et assurance dans les jeux de mouvement.",
+        "Réalise les gestes demandés avec soin et persévère jusqu'au bout de la tâche.",
+        "Tient son crayon correctement et suit un tracé avec régularité."
+      ],
+      encours: [
+        "Les gestes gagnent en précision ; le contrôle se construit, notamment {kw}.",
+        "Les gestes fins demandent encore de l'attention ; les progrès sont visibles, {kw} en particulier.",
+        "S'entraîne avec plaisir pendant {kw} et gagne en habileté.",
+        "Tient mieux ses outils, surtout {kw}.",
+        "Participe aux activités motrices avec plaisir ; équilibre et coordination progressent.",
+        "Tient mieux ses outils et suit un tracé simple avec un peu d'aide.",
+        "Essaie les gestes nouveaux et persévère quand la tâche reste courte.",
+        "Se déplace avec prudence dans les parcours ; l'assurance viendra avec la répétition."
+      ],
+      encourager: [
+        "Évite les activités motrices exigeantes ; nous encourageons à essayer, notamment {kw}.",
+        "Les gestes fins restent à travailler ; nous proposons {kw} par petites séquences.",
+        "A besoin d'aide pendant {kw} ; nous y allons par étapes.",
+        "Aborde {kw} avec prudence ; chaque essai compte.",
+        "A besoin d'accompagnement pour tenir et guider l'outil ; le geste s'affine avec la pratique.",
+        "La coordination se met en place ; de petits défis quotidiens aideront à progresser.",
+        "Nous travaillons le geste par le jeu et la manipulation pour gagner en assurance.",
+        "Le découpage et le graphisme demandent encore beaucoup d'efforts ; chaque essai compte."
+      ]
+    }
+  },
+  {
+    id: "social",
+    label: "Vie sociale et autonomie",
+    desc: "Relations aux autres, règles du groupe, autonomie au quotidien.",
+    chips: ["le rangement", "l'habillage", "les temps de regroupement",
+            "le partage du matériel", "le coin dînette", "les règles du groupe"],
+    pool: {
+      acquis: [
+        "S'implique dans la vie du groupe avec attention aux autres, notamment {kw}.",
+        "Respecte les règles de la classe et les applique aussi pendant {kw}.",
+        "Prend des responsabilités avec plaisir, surtout {kw}.",
+        "Montre de l'aisance dans les gestes du quotidien, en particulier {kw}.",
+        "Respecte les règles du groupe et trouve sa place avec les autres enfants.",
+        "Gère seul les gestes du quotidien : rangement, habillage, soin du matériel.",
+        "Partage, attend son tour et aide volontiers les camarades.",
+        "Nomme ses besoins et demande de l'aide quand c'est nécessaire, sans se décourager."
+      ],
+      encours: [
+        "Gagne en autonomie dans les gestes du quotidien, notamment {kw}.",
+        "Les règles du groupe deviennent plus claires, surtout {kw}.",
+        "Progresse dans {kw} avec quelques rappels.",
+        "Apprend à attendre son tour pendant {kw}, avec un peu d'aide.",
+        "Respecte les règles du groupe quand elles sont rappelées ; l'autonomie se construit.",
+        "Joue avec les autres et apprend à partager, avec quelques rappels.",
+        "Exprime ses besoins ; il reste à prendre confiance dans les temps collectifs.",
+        "Aide à ranger et à distribuer quand on le sollicite ; l'initiative personnelle arrive."
+      ],
+      encourager: [
+        "Partage difficilement le matériel ; nous travaillons les tours de rôle, notamment {kw}.",
+        "A besoin de l'adulte pendant {kw} pour rester dans le groupe.",
+        "Les gestes du quotidien demandent un accompagnement, surtout {kw}.",
+        "Supporte mal d'attendre son tour ; les jeux à deux ou à trois aident, notamment {kw}.",
+        "A encore besoin de l'adulte pour rester dans le groupe et respecter les règles.",
+        "Les gestes du quotidien demandent un accompagnement pas à pas ; nous avançons avec patience.",
+        "Exprime peu ses besoins ; nous encourageons à demander de l'aide.",
+        "Les temps collectifs sont encore fragiles ; un cadre rassurant aide à y prendre sa place."
+      ]
+    }
+  }
+];
+const DOMAIN_BY_ID = {};
+DOMAINS.forEach(function (d) { DOMAIN_BY_ID[d.id] = d; });
+
+/* Mots personnels : trois tonalités, choisies selon le profil de la semaine */
+const CLOSINGS = {
+  fort: [
+    "Une belle semaine pour {prenom}, qui prend confiance dans ses moyens. Bravo et bonne continuation !",
+    "Semaine riche et harmonieuse : {prenom} s'investit et progresse. Nous sommes fiers du chemin parcouru.",
+    "{prenom} traverse cette semaine avec plaisir et sérieux. Un grand bravo pour ces progrès réguliers.",
+    "Que de chemin parcouru ! {prenom} s'appuie sur ses réussites pour aller plus loin. Nous continuons sur cette lancée.",
+    "Une semaine sereine, où {prenom} trouve sa place et ose essayer. Merci pour votre accompagnement à la maison.",
+    "{prenom} termine la semaine avec le sourire et de belles réussites. Nous en reparlons avec plaisir si vous le souhaitez."
+  ],
+  moyen: [
+    "Des progrès réguliers pour {prenom}, qui gagne en assurance au fil des jours. Nous poursuivons ensemble avec bienveillance.",
+    "Une semaine où {prenom} avance à son rythme, avec des réussites et des points à consolider. Chaque petit pas compte.",
+    "{prenom} prend ses marques dans le groupe ; les progrès sont là et demandent encore un peu de temps.",
+    "Un parcours qui se construit : {prenom} essaie, se trompe, recommence. C'est ainsi que l'on apprend.",
+    "Semaine équilibrée pour {prenom}, avec de belles réussites et quelques points à soutenir. Merci de votre confiance.",
+    "{prenom} progresse à sa mesure ; nous restons attentifs à ce qui aide à avancer."
+  ],
+  encourager: [
+    "Une semaine plus exigeante pour {prenom} ; nous restons à ses côtés avec douceur et patience.",
+    "{prenom} a besoin de temps et d'un cadre rassurant. Nous avançons par petits pas, sans jamais lâcher la main.",
+    "Les progrès viendront : {prenom} reçoit un accompagnement bienveillant et des encouragements à chaque réussite.",
+    "Un moment de transition pour {prenom} ; nous proposons des activités courtes et valorisantes pour aider à prendre confiance.",
+    "Nous encourageons {prenom} avec régularité et nous croyons en ses progrès. N'hésitez pas à venir en parler.",
+    "Semaine fragile par moments ; {prenom} trouve peu à peu sa place, et nous y veillons chaque jour."
+  ]
+};
+
+/* Icônes dessinées : aucun emoji, rendu identique sur tous les téléphones */
+const ICON = {
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.1l.9-4.2L15.8 5a2.1 2.1 0 0 1 3 0l1.2 1.2a2.1 2.1 0 0 1 0 3L9.1 19.2z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.4 7V4.4h5.2V7M6.4 7l.9 12.6h9.4L17.6 7"/></svg>'
+};
+
+const WEEKDAYS = [
+  { short: "Lun", letter: "L" },
+  { short: "Mar", letter: "M" },
+  { short: "Mer", letter: "M" },
+  { short: "Jeu", letter: "J" },
+  { short: "Ven", letter: "V" }
+];
+const MONTHS = ["janvier","février","mars","avril","mai","juin",
+                "juillet","août","septembre","octobre","novembre","décembre"];
+
+/* ============================================================
+   2. État et enregistrement local
+   ============================================================ */
+
+const STORE_KEY = "bulletin-maternelle-v1";
+
+let state = {
+  version: 1,
+  settings: { ecole: "", classe: "", groupe: "", enseignante: "" },
+  children: [],
+  fiches: {}
+};
+
+let ui = { screen: "enfants", weekId: null, childId: null, apercu: "all" };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && typeof data === "object") {
+      state.settings = Object.assign({ ecole: "", classe: "", groupe: "", enseignante: "" }, data.settings || {});
+      state.children = Array.isArray(data.children) ? data.children : [];
+      state.fiches = data.fiches && typeof data.fiches === "object" ? data.fiches : {};
+    }
+  } catch (e) {
+    console.warn("Lecture impossible :", e);
+  }
+}
+
+function storageOK() {
+  try {
+    localStorage.setItem("__probe__", "1");
+    localStorage.removeItem("__probe__");
+    return true;
+  } catch (e) { return false; }
+}
+function showStorageWarning() {
+  const el = document.getElementById("storage-warn");
+  if (el) el.classList.remove("hidden");
+}
+
+let saveTimer = null;
+function save(showToast) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    if (showToast) toast("Enregistré");
+    const n = document.getElementById("save-note");
+    if (n) n.textContent = "Dernier enregistrement : " + timeLabel(new Date());
+  } catch (e) {
+    showStorageWarning();
+    toast("Enregistrement impossible : exportez le fichier");
+  }
+}
+function saveSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () { save(false); }, 220);
+}
+
+/* ============================================================
+   3. Dates : semaines ISO, du lundi au vendredi
+   ============================================================ */
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function parseISO(s) { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function mondayOf(date) {
+  const x = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const dw = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - dw);
+  return x;
+}
+function isoWeekOf(date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return { week: Math.ceil((((d - yearStart) / 86400000) + 1) / 7), year: d.getUTCFullYear() };
+}
+function weekIdFor(date) {
+  const w = isoWeekOf(date);
+  return w.year + "-W" + pad2(w.week);
+}
+function parseWeekId(id) {
+  return { year: Number(id.slice(0, 4)), week: Number(id.slice(6)) };
+}
+function mondayOfWeek(year, week) {
+  const jan4 = new Date(year, 0, 4);
+  const firstMon = mondayOf(jan4);
+  const m = new Date(firstMon);
+  m.setDate(firstMon.getDate() + (week - 1) * 7);
+  return m;
+}
+function weekNumber(id) { return parseWeekId(id).week; }
+function weekMonday(id) { const p = parseWeekId(id); return mondayOfWeek(p.year, p.week); }
+function weekRangeLabel(id) {
+  const mon = weekMonday(id);
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  if (mon.getMonth() === fri.getMonth()) {
+    return "du lundi " + mon.getDate() + " au vendredi " + fri.getDate() + " " +
+      MONTHS[fri.getMonth()] + " " + fri.getFullYear();
+  }
+  return "du lundi " + mon.getDate() + " " + MONTHS[mon.getMonth()] +
+    " au vendredi " + fri.getDate() + " " + MONTHS[fri.getMonth()] + " " + fri.getFullYear();
+}
+function shortRange(id) {
+  const mon = weekMonday(id);
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+  if (mon.getMonth() === fri.getMonth()) {
+    return mon.getDate() + " – " + fri.getDate() + " " + MONTHS[fri.getMonth()];
+  }
+  return mon.getDate() + " " + MONTHS[mon.getMonth()] + " – " + fri.getDate() + " " + MONTHS[fri.getMonth()];
+}
+function longDate(d) {
+  return "le " + ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][d.getDay()] +
+    " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+}
+function timeLabel(d) { return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+
+/* ============================================================
+   4. Composition des phrases
+   ------------------------------------------------------------
+   Choix du gabarit : on compte d'abord combien de fois chaque
+   gabarit a déjà servi cette semaine-là, dans le même domaine et
+   au même niveau, puis on prend le moins utilisé. Deux enfants de
+   la même classe ne reçoivent donc pas la même phrase, et une
+   même fiche garde sa phrase au rechargement.
+   ============================================================ */
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function joinKw(kws) {
+  const k = kws.filter(Boolean);
+  if (k.length === 0) return "";
+  if (k.length === 1) return k[0];
+  if (k.length === 2) return k[0] + " et " + k[1];
+  return k.slice(0, -1).join(", ") + " et " + k[k.length - 1];
+}
+function weekFiches(weekId) {
+  const out = [];
+  for (const key in state.fiches) {
+    const f = state.fiches[key];
+    if (f && f.weekId === weekId) out.push(f);
+  }
+  return out;
+}
+function templateCounts(weekId, domainId, level) {
+  const counts = {};
+  weekFiches(weekId).forEach(function (f) {
+    const d = f.domains && f.domains[domainId];
+    if (d && d.level === level && typeof d.tpl === "number") {
+      counts[d.tpl] = (counts[d.tpl] || 0) + 1;
+    }
+  });
+  return counts;
+}
+function pickTemplate(weekId, childId, domainId, level, kws) {
+  const pool = DOMAIN_BY_ID[domainId].pool[level];
+  const hasKw = kws.filter(Boolean).length > 0;
+  // Avec des mots-clés, on ne retient que les gabarits qui les emploient ;
+  // sans mot-clé, seulement ceux qui n'ont pas de trou.
+  let cands = [];
+  pool.forEach(function (t, i) {
+    const needsKw = t.indexOf("{kw}") >= 0;
+    if (needsKw === hasKw) cands.push(i);
+  });
+  if (!cands.length) cands = pool.map(function (_, i) { return i; });
+  const counts = templateCounts(weekId, domainId, level);
+  let total = 0;
+  for (const k in counts) total += counts[k];
+  // Éviter « … les ateliers de la semaine, les ateliers et les comptines en tête. »
+  if (hasKw) {
+    const fresh = cands.filter(function (i) {
+      const low = pool[i].toLowerCase();
+      return kws.some(function (k) { return low.indexOf(k.toLowerCase()) < 0; });
+    });
+    if (fresh.length) cands = fresh;
+  }
+  let best = Infinity, bestIdx = [];
+  cands.forEach(function (i) {
+    const c = counts[i] || 0;
+    if (c < best) { best = c; bestIdx = [i]; }
+    else if (c === best) bestIdx.push(i);
+  });
+  const seed = hashStr(childId + "|" + weekId + "|" + domainId + "|" + total);
+  return bestIdx[seed % bestIdx.length];
+}
+function cleanSentence(s) {
+  s = s.replace(/\s+([.,])/g, "$1")
+       .replace(/\s*([;:!?])/g, "\u00A0$1")
+       .replace(/\s{2,}/g, " ").trim();
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  if (!/[.!?]$/.test(s)) s += ".";
+  return s;
+}
+function composeDomain(f, domainId, avoid) {
+  const d = f.domains[domainId];
+  if (!d || !d.level) return "";
+  const kws = (d.kws || []).filter(Boolean);
+  let idx = pickTemplate(f.weekId, f.childId, domainId, d.level, kws);
+  if (typeof avoid === "number" && idx === avoid) {
+    // « Autre phrase » : on écarte le gabarit déjà affiché
+    const pool = DOMAIN_BY_ID[domainId].pool[d.level];
+    const hasKw = kws.length > 0;
+    for (let k = 1; k < pool.length; k++) {
+      const alt = (avoid + k) % pool.length;
+      if ((pool[alt].indexOf("{kw}") >= 0) !== hasKw) continue;
+      idx = alt;
+      break;
+    }
+  }
+  d.tpl = idx;
+  const tpl = DOMAIN_BY_ID[domainId].pool[d.level][idx];
+  const low = tpl.toLowerCase();
+  const fresh = kws.filter(function (k) { return low.indexOf(k.toLowerCase()) < 0; });
+  let s = tpl.replace("{kw}", joinKw(fresh.length ? fresh : kws));
+  return cleanSentence(s);
+}
+function closingBucket(f) {
+  const lv = DOMAINS.map(function (dom) {
+    const d = f.domains[dom.id];
+    return d && d.level ? d.level : null;
+  }).filter(Boolean);
+  const a = lv.filter(function (x) { return x === "acquis"; }).length;
+  const e = lv.filter(function (x) { return x === "encourager"; }).length;
+  if (a >= 3) return "fort";
+  if (e >= 2) return "encourager";
+  return "moyen";
+}
+function composeClosing(f, child) {
+  const bucket = closingBucket(f);
+  const pool = CLOSINGS[bucket];
+  const counts = {};
+  weekFiches(f.weekId).forEach(function (o) {
+    if (o === f || !o.closing || typeof o.closing.tpl !== "number") return;
+    if (o.closing.bucket !== bucket) return;
+    counts[o.closing.tpl] = (counts[o.closing.tpl] || 0) + 1;
+  });
+  let best = Infinity, bestIdx = [];
+  pool.forEach(function (_, i) {
+    const c = counts[i] || 0;
+    if (c < best) { best = c; bestIdx = [i]; }
+    else if (c === best) bestIdx.push(i);
+  });
+  const seed = hashStr(child.id + "|" + f.weekId + "|mot|" + weekFiches(f.weekId).length);
+  const idx = bestIdx[seed % bestIdx.length];
+  f.closing.tpl = idx;
+  f.closing.bucket = bucket;
+  return pool[idx].replace("{prenom}", child.prenom);
+}
+
+/* ============================================================
+   5. Fiches : lecture et mise à jour
+   ============================================================ */
+
+function ficheKey(cid, wid) { return cid + "@" + wid; }
+function getFiche(cid, wid, create) {
+  const k = ficheKey(cid, wid);
+  if (!state.fiches[k] && create) {
+    state.fiches[k] = {
+      childId: cid, weekId: wid,
+      attendance: ["", "", "", "", ""],
+      domains: {},
+      closing: { text: "", edited: false, tpl: null, bucket: null },
+      updatedAt: Date.now()
+    };
+  }
+  return state.fiches[k] || null;
+}
+function domainEntry(f, domId) {
+  if (!f.domains[domId]) {
+    f.domains[domId] = { level: "", kws: [], text: "", tpl: null, edited: false };
+  }
+  return f.domains[domId];
+}
+function ficheProgress(f) {
+  if (!f) return { levels: 0, attendance: 0, complete: false };
+  const levels = DOMAINS.filter(function (d) {
+    return f.domains && f.domains[d.id] && f.domains[d.id].level;
+  }).length;
+  const attendance = (f.attendance || []).filter(Boolean).length;
+  return { levels: levels, attendance: attendance, complete: levels === 4 && attendance > 0 };
+}
+function hasContent(f) {
+  if (!f) return false;
+  const p = ficheProgress(f);
+  return p.levels > 0 || p.attendance > 0 || !!(f.closing && f.closing.text);
+}
+function childById(id) {
+  return state.children.filter(function (c) { return c.id === id; })[0] || null;
+}
+function newId() {
+  return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/* ============================================================
+   6. Petits utilitaires d'interface
+   ============================================================ */
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1900);
+}
+
+function closeModal() {
+  document.getElementById("modal-root").innerHTML = "";
+}
+/* Feuille modale générique : {title, lead, fields:[{name,label,value,placeholder,type}], confirm, onConfirm(values), danger} */
+function openModal(opts) {
+  const root = document.getElementById("modal-root");
+  const fields = (opts.fields || []).map(function (f, i) {
+    return '<label class="field"><span class="lbl">' + esc(f.label) + '</span>' +
+      '<input type="' + (f.type || "text") + '" data-mfield="' + esc(f.name) + '" value="' + esc(f.value || "") +
+      '" placeholder="' + esc(f.placeholder || "") + '" ' + (i === 0 ? "autofocus" : "") + '></label>';
+  }).join("");
+  root.innerHTML =
+    '<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true">' +
+      "<h3>" + esc(opts.title) + "</h3>" +
+      (opts.lead ? '<p class="lead">' + esc(opts.lead) + "</p>" : "") +
+      fields +
+      '<div class="actions">' +
+        '<button class="btn" data-close="1">Annuler</button>' +
+        '<button class="btn ' + (opts.danger ? "danger" : "primary") + '" data-ok="1">' + esc(opts.confirm || "Valider") + "</button>" +
+      "</div>" +
+    "</div></div>";
+  root.querySelector(".modal-bg").addEventListener("click", function (ev) {
+    if (ev.target.getAttribute("data-close")) closeModal();
+  });
+  root.querySelector("[data-ok]").addEventListener("click", function () {
+    const values = {};
+    $$("[data-mfield]", root).forEach(function (inp) { values[inp.getAttribute("data-mfield")] = inp.value.trim(); });
+    closeModal();
+    opts.onConfirm(values);
+  });
+  const first = root.querySelector("[data-mfield]");
+  if (first) setTimeout(function () { first.focus(); first.select && first.select(); }, 60);
+}
+
+/* ============================================================
+   7. Écrans
+   ============================================================ */
+
+function showScreen(name) {
+  ui.screen = name;
+  $$(".screen").forEach(function (el) { el.classList.add("hidden"); });
+  const el = document.getElementById("screen-" + name);
+  if (el) el.classList.remove("hidden");
+  $$("#tabbar button").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-screen") === name);
+  });
+  if (name === "enfants") renderEnfants();
+  if (name === "semaine") renderSemaine();
+  if (name === "fiche") renderFiche();
+  if (name === "apercu") renderApercu();
+  window.scrollTo(0, 0);
+}
+
+function renderEnfants() {
+  const s = state.settings;
+  const sub = document.getElementById("enfants-sub");
+  const bits = [];
+  if (s.classe) bits.push(s.classe);
+  if (s.groupe) bits.push(s.groupe);
+  sub.textContent = bits.length ? bits.join(" · ") : "Classe de maternelle";
+
+  document.getElementById("class-title").textContent = s.classe || "Classe";
+  const parts = [];
+  if (s.ecole) parts.push("École : " + s.ecole.replace(/^école\s+/i, ""));
+  if (s.groupe) parts.push("Groupe : " + s.groupe);
+  if (s.enseignante) parts.push("Enseignante : " + s.enseignante);
+  document.getElementById("class-summary").textContent = parts.length
+    ? parts.join(" · ")
+    : "École, classe, groupe et nom de l'enseignante.";
+
+  const list = document.getElementById("kids-list");
+  const empty = document.getElementById("kids-empty");
+  const count = document.getElementById("kids-count");
+  count.textContent = state.children.length ? "(" + state.children.length + ")" : "";
+  empty.classList.toggle("hidden", state.children.length > 0);
+
+  list.innerHTML = state.children.map(function (c) {
+    const f = getFiche(c.id, ui.weekId, false);
+    const done = f && ficheProgress(f).complete;
+    return '<li data-id="' + c.id + '">' +
+      '<button class="name' + (done ? " done" : "") + '" data-open="' + c.id + '">' +
+        '<span class="dot"></span><span>' + esc(c.prenom) + "</span></button>" +
+      '<button class="mini" data-rename="' + c.id + '" aria-label="Renommer ' + esc(c.prenom) + '">' + ICON.pencil + '</button>' +
+      '<button class="mini" data-del="' + c.id + '" aria-label="Supprimer ' + esc(c.prenom) + '">' + ICON.trash + '</button>' +
+      "</li>";
+  }).join("");
+}
+
+function weeksWithFiches() {
+  const ids = [];
+  for (const k in state.fiches) {
+    const f = state.fiches[k];
+    if (f && f.weekId && ids.indexOf(f.weekId) < 0) ids.push(f.weekId);
+  }
+  return ids;
+}
+function renderWeekSelect() {
+  const sel = document.getElementById("wk-select");
+  const base = weekMonday(weekIdFor(new Date()));
+  const ids = [];
+  for (let k = -10; k <= 6; k++) {
+    const m = new Date(base); m.setDate(base.getDate() + k * 7);
+    ids.push(weekIdFor(m));
+  }
+  weeksWithFiches().forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+  ids.sort();
+  sel.innerHTML = ids.map(function (id) {
+    return '<option value="' + id + '"' + (id === ui.weekId ? " selected" : "") + ">Semaine " +
+      weekNumber(id) + " · " + shortRange(id) + "</option>";
+  }).join("");
+}
+
+function renderSemaine() {
+  const wid = ui.weekId;
+  document.getElementById("wk-number").textContent = "Semaine " + weekNumber(wid);
+  document.getElementById("wk-range").textContent = weekRangeLabel(wid);
+  renderWeekSelect();
+
+  const list = document.getElementById("week-list");
+  const empty = document.getElementById("week-empty");
+  empty.classList.toggle("hidden", state.children.length > 0);
+  list.innerHTML = state.children.map(function (c) {
+    const f = getFiche(c.id, wid, false);
+    const p = ficheProgress(f);
+    let status;
+    if (!f || (p.levels === 0 && p.attendance === 0)) status = "à remplir";
+    else if (p.levels === 4 && p.attendance > 0) status = "complète";
+    else status = p.levels + "/4 domaines · assiduité " + (p.attendance > 0 ? "faite" : "à faire");
+    return '<li data-id="' + c.id + '">' +
+      '<button class="name' + (p.complete ? " done" : "") + '" data-open="' + c.id + '">' +
+        '<span class="dot"></span>' +
+        "<span>" + esc(c.prenom) + '<br><span class="small muted">' + esc(status) + "</span></span>" +
+      "</button>" +
+      '<button class="mini" data-open="' + c.id + '" aria-label="Ouvrir">›</button>' +
+      "</li>";
+  }).join("");
+}
+
+/* ---------- fiche ---------- */
+
+function currentChild() { return childById(ui.childId); }
+
+function dayMarkLabel(m) { return m === "P" ? "présent" : m === "A" ? "absent" : m === "R" ? "retard" : "non renseigné"; }
+
+function renderFiche() {
+  const child = currentChild();
+  if (!child) { showScreen("semaine"); return; }
+  const f = getFiche(child.id, ui.weekId, true);
+  const mon = weekMonday(ui.weekId);
+
+  document.getElementById("fiche-name").textContent = child.prenom;
+  document.getElementById("fiche-week").textContent =
+    "Semaine " + weekNumber(ui.weekId) + " · " + weekRangeLabel(ui.weekId);
+
+  const days = document.getElementById("fiche-days");
+  days.innerHTML = WEEKDAYS.map(function (w, i) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    const m = f.attendance[i] || "";
+    return '<button class="day" data-day="' + i + '" data-m="' + m + '" aria-label="' + w.short + " " + d.getDate() + " : " + dayMarkLabel(m) + '">' +
+      '<span class="dl">' + w.short + "</span>" +
+      '<span class="dn">' + d.getDate() + "</span>" +
+      '<span class="mk">' + (m || "–") + "</span>" +
+      "</button>";
+  }).join("");
+
+  const wrap = document.getElementById("fiche-domains");
+  wrap.innerHTML = DOMAINS.map(function (dom) { return domainCardHTML(f, dom); }).join("");
+
+  document.getElementById("fiche-closing").value = (f.closing && f.closing.text) || "";
+  updateClosingState();
+}
+
+function domainCardHTML(f, dom) {
+  const d = domainEntry(f, dom.id);
+  const allChips = dom.chips.slice();
+  (d.kws || []).forEach(function (k) { if (allChips.indexOf(k) < 0) allChips.push(k); });
+  return '<div class="dom" data-dom="' + dom.id + '">' +
+    "<h3>" + esc(dom.label) + "</h3>" +
+    '<p class="desc">' + esc(dom.desc) + "</p>" +
+    '<div class="levels">' + LEVELS.map(function (l) {
+      return '<button class="lvl' + (d.level === l.id ? " on" : "") + '" data-level="' + l.id + '">' + esc(l.label) + "</button>";
+    }).join("") + "</div>" +
+    '<div class="chips">' + allChips.map(function (c) {
+      return '<button class="chip' + ((d.kws || []).indexOf(c) >= 0 ? " on" : "") + '" data-kw="' + esc(c) + '">' + esc(c) + "</button>";
+    }).join("") + "</div>" +
+    '<div class="kwrow">' +
+      '<input type="text" data-kwinput placeholder="Autre mot (ex. : les puzzles)" enterkeyhint="done">' +
+      '<button class="btn sm" data-kwadd="1">Ajouter</button>' +
+    "</div>" +
+    '<div class="genlabel"><span>Phrase du bulletin</span><span class="line"></span>' +
+      '<span class="small" data-editedflag>' + (d.edited ? '<span class="edited">modifiée</span>' : "") + "</span>" +
+      '<button class="btn ghost sm" data-regen="1">Autre phrase</button>' +
+    "</div>" +
+    '<div class="genbox"><textarea rows="3" data-text placeholder="Choisissez un niveau pour composer la phrase…">' +
+      esc(d.text || "") + "</textarea></div>" +
+    "</div>";
+}
+
+function refreshDomain(domId) {
+  const child = currentChild(); if (!child) return;
+  const f = getFiche(child.id, ui.weekId, true);
+  const dom = DOMAIN_BY_ID[domId];
+  const card = document.querySelector('.dom[data-dom="' + domId + '"]');
+  if (card) card.outerHTML = domainCardHTML(f, dom);
+}
+function refreshClosing() {
+  const child = currentChild(); if (!child) return;
+  const f = getFiche(child.id, ui.weekId, true);
+  document.getElementById("fiche-closing").value = (f.closing && f.closing.text) || "";
+  updateClosingState();
+}
+function updateClosingState() {
+  const child = currentChild(); if (!child) return;
+  const f = getFiche(child.id, ui.weekId, true);
+  const el = document.getElementById("closing-state");
+  el.textContent = f.closing && f.closing.edited ? "texte modifié" : "";
+}
+
+/* ---------- aperçu / impression ---------- */
+
+function childrenWithContent(wid) {
+  return state.children.filter(function (c) {
+    return hasContent(getFiche(c.id, wid, false));
+  });
+}
+
+function pageHTML(child, f, wid) {
+  const s = state.settings;
+  const mon = weekMonday(wid);
+  const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
+
+  const days = WEEKDAYS.map(function (w, i) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    const m = (f.attendance && f.attendance[i]) || "";
+    return '<div class="p-day" data-m="' + m + '">' +
+      '<div class="d">' + w.short + " " + d.getDate() + "</div>" +
+      '<div class="m">' + (m || "–") + "</div></div>";
+  }).join("");
+
+  const doms = DOMAINS.map(function (dom) {
+    const d = f.domains && f.domains[dom.id];
+    const lvl = d && d.level ? d.level : "";
+    const scale = LEVELS.map(function (l) {
+      return '<span class="' + (lvl === l.id ? "on" : "") + '">' + esc(l.label) + "</span>";
+    }).join("");
+    const sentence = d && d.text ? esc(d.text) : '<span class="p-empty">Phrase à compléter avec l\'enseignante.</span>';
+    return '<div class="p-dom">' +
+      '<div class="dhead"><h3>' + esc(dom.label) + "</h3>" +
+        '<div class="p-scale">' + scale + "</div></div>" +
+      '<div class="ddesc">' + esc(dom.desc) + "</div>" +
+      '<p class="p-sentence">' + sentence + "</p></div>";
+  }).join("");
+
+  const closing = (f.closing && f.closing.text)
+    ? esc(f.closing.text)
+    : '<span class="p-empty">—</span>';
+
+  return '<article class="page" data-child="' + child.id + '">' +
+    '<div class="p-head">' +
+      '<div class="ecole">' + (s.ecole ? esc(s.ecole) : "École") + "<small>Bulletin hebdomadaire</small></div>" +
+      '<div class="sem"><b>Semaine ' + weekNumber(wid) + "</b><br>" + esc(shortRange(wid)) + " " + fri.getFullYear() + "</div>" +
+    "</div>" +
+    '<div class="bandeau">' +
+      '<div class="prenom">' + esc(child.prenom) + "</div>" +
+      '<div class="meta">' +
+        "<span>Semaine<b>" + weekNumber(wid) + "</b></span>" +
+        "<span>Groupe<b>" + esc(s.groupe || "—") + "</b></span>" +
+        "<span>Enseignante<b>" + esc(s.enseignante || "—") + "</b></span>" +
+      "</div>" +
+    "</div>" +
+    '<div class="p-sec"><h4>Assiduité</h4><div class="p-days">' + days + "</div>" +
+      '<div class="p-legend">P : présent · A : absent · R : retard</div></div>' +
+    doms +
+    '<div class="p-mot"><h4>Mot personnel de l\'enseignante</h4><p>' + closing + "</p></div>" +
+    '<div class="p-foot">' +
+      '<div class="date">' + esc(longDate(fri).charAt(0).toUpperCase() + longDate(fri).slice(1)) + "</div>" +
+      '<div class="sig">Signature de l\'enseignante<div class="line"></div></div>' +
+    "</div>" +
+    "</article>";
+}
+
+function renderApercu() {
+  const wid = ui.weekId;
+  const withContent = childrenWithContent(wid);
+  const select = document.getElementById("apercu-select");
+  const opts = ['<option value="all">Toute la classe (' + withContent.length + " fiche" + (withContent.length > 1 ? "s" : "") + ")</option>"];
+  state.children.forEach(function (c) {
+    const f = getFiche(c.id, wid, false);
+    const flag = hasContent(f) ? "" : " — fiche vide";
+    opts.push('<option value="' + c.id + '">' + esc(c.prenom) + flag + "</option>");
+  });
+  if (ui.apercu !== "all" && !childById(ui.apercu)) ui.apercu = "all";
+  select.innerHTML = opts.join("");
+  select.value = ui.apercu;
+
+  document.getElementById("apercu-sub").textContent =
+    "Semaine " + weekNumber(wid) + " · " + weekRangeLabel(wid);
+
+  const root = document.getElementById("print-root");
+  const note = document.getElementById("apercu-note");
+  const btn = document.getElementById("btn-print");
+
+  let targets;
+  if (ui.apercu === "all") {
+    targets = withContent;
+    const missing = state.children.length - withContent.length;
+    if (!state.children.length) {
+      root.innerHTML = '<div class="card"><p class="lead" style="margin:0">Aucun enfant pour l\'instant. Ajoutez des enfants dans l\'onglet « Enfants ».</p></div>';
+      note.textContent = "";
+      btn.disabled = true;
+      return;
+    }
+    note.textContent = targets.length + " bulletin" + (targets.length > 1 ? "s" : "") +
+      " — une page A4 par enfant." +
+      (missing > 0 ? " " + missing + " enfant" + (missing > 1 ? "s" : "") + " sans fiche remplie " + (missing > 1 ? "ne seront" : "ne sera") + " pas imprimé" + (missing > 1 ? "s" : "") + "." : "");
+  } else {
+    targets = [childById(ui.apercu)];
+    note.textContent = "Un seul bulletin — une page A4.";
+  }
+
+  btn.disabled = targets.length === 0;
+  btn.textContent = targets.length > 1 ? "Imprimer les " + targets.length + " bulletins" : "Imprimer la fiche";
+
+  root.innerHTML = targets.map(function (c) {
+    const f = getFiche(c.id, wid, true);
+    if (!f.domains || Object.keys(f.domains).length === 0) {
+      // amorce vide pour l'aperçu d'un enfant non commencé
+    }
+    return '<div class="sheetwrap"><div class="sheet">' + pageHTML(c, f, wid) + "</div></div>";
+  }).join("");
+  fitSheets();
+}
+
+function fitSheets() {
+  const mm = 96 / 25.4;
+  $$(".sheetwrap").forEach(function (w) {
+    const sheet = w.querySelector(".sheet");
+    if (!sheet) return;
+    const avail = w.clientWidth;
+    const s = Math.min(1, avail / (210 * mm));
+    sheet.style.transform = "scale(" + s + ")";
+    w.style.height = (sheet.offsetHeight * s) + "px";
+  });
+}
+
+function doPrint() {
+  const oldTitle = document.title;
+  const wid = ui.weekId;
+  if (ui.apercu === "all") {
+    const n = childrenWithContent(wid).length;
+    document.title = "Bulletins semaine " + weekNumber(wid) + " (" + n + ")";
+  } else {
+    const c = childById(ui.apercu);
+    document.title = "Bulletin " + (c ? c.prenom : "") + " semaine " + weekNumber(wid);
+  }
+  window.print();
+  setTimeout(function () { document.title = oldTitle; }, 1500);
+}
+
+/* ============================================================
+   8. Branchements
+   ============================================================ */
+
+/* --- onglets --- */
+document.getElementById("tabbar").addEventListener("click", function (ev) {
+  const b = ev.target.closest("[data-screen]");
+  if (b) showScreen(b.getAttribute("data-screen"));
+});
+
+/* --- réglages de la classe --- */
+function openSettings() {
+  const s = state.settings;
+  openModal({
+    title: "Réglages de la classe",
+    lead: "Ces informations apparaissent en tête de chaque bulletin.",
+    fields: [
+      { name: "ecole", label: "École", value: s.ecole, placeholder: "École Jean-Moulin" },
+      { name: "classe", label: "Classe", value: s.classe, placeholder: "Petite section" },
+      { name: "groupe", label: "Groupe", value: s.groupe, placeholder: "les Bleus" },
+      { name: "enseignante", label: "Enseignante", value: s.enseignante, placeholder: "Mme Dupont" }
+    ],
+    confirm: "Enregistrer",
+    onConfirm: function (v) {
+      state.settings = { ecole: v.ecole, classe: v.classe, groupe: v.groupe, enseignante: v.enseignante };
+      save(true); renderEnfants();
+    }
+  });
+}
+document.getElementById("btn-settings").addEventListener("click", openSettings);
+document.getElementById("btn-settings-2").addEventListener("click", openSettings);
+
+/* --- ajouter / renommer / supprimer un enfant --- */
+document.getElementById("btn-add-child").addEventListener("click", function () {
+  openModal({
+    title: "Ajouter un enfant",
+    lead: "Le prénom seul suffit.",
+    fields: [{ name: "prenom", label: "Prénom", placeholder: "Camille" }],
+    confirm: "Ajouter",
+    onConfirm: function (v) {
+      const prenom = (v.prenom || "").trim();
+      if (!prenom) { toast("Prénom vide : rien n'a été ajouté"); return; }
+      state.children.push({ id: newId(), prenom: prenom });
+      save(true); renderEnfants();
+    }
+  });
+});
+
+document.getElementById("kids-list").addEventListener("click", function (ev) {
+  const open = ev.target.closest("[data-open]");
+  const ren = ev.target.closest("[data-rename]");
+  const del = ev.target.closest("[data-del]");
+  if (open) { ui.childId = open.getAttribute("data-open"); showScreen("fiche"); return; }
+  if (ren) {
+    const c = childById(ren.getAttribute("data-rename"));
+    if (!c) return;
+    openModal({
+      title: "Renommer",
+      fields: [{ name: "prenom", label: "Prénom", value: c.prenom }],
+      confirm: "Renommer",
+      onConfirm: function (v) {
+        if (!v.prenom) { toast("Prénom vide : rien n'a changé"); return; }
+        c.prenom = v.prenom; save(true); renderEnfants();
+      }
+    });
+    return;
+  }
+  if (del) {
+    const c = childById(del.getAttribute("data-del"));
+    if (!c) return;
+    openModal({
+      title: "Supprimer " + c.prenom + " ?",
+      lead: "Toutes les fiches de cet enfant seront supprimées. Action définitive.",
+      confirm: "Supprimer",
+      danger: true,
+      onConfirm: function () {
+        state.children = state.children.filter(function (x) { return x.id !== c.id; });
+        Object.keys(state.fiches).forEach(function (k) {
+          if (state.fiches[k] && state.fiches[k].childId === c.id) delete state.fiches[k];
+        });
+        if (ui.childId === c.id) ui.childId = null;
+        if (ui.apercu === c.id) ui.apercu = "all";
+        save(true); renderEnfants();
+      }
+    });
+  }
+});
+
+/* --- semaine --- */
+function shiftWeek(delta) {
+  const mon = weekMonday(ui.weekId);
+  mon.setDate(mon.getDate() + delta * 7);
+  ui.weekId = weekIdFor(mon);
+  renderSemaine();
+}
+document.getElementById("wk-prev").addEventListener("click", function () { shiftWeek(-1); });
+document.getElementById("wk-next").addEventListener("click", function () { shiftWeek(1); });
+document.getElementById("wk-today").addEventListener("click", function () {
+  ui.weekId = weekIdFor(new Date());
+  renderSemaine();
+  toast("Semaine en cours");
+});
+document.getElementById("wk-select").addEventListener("change", function (ev) {
+  ui.weekId = ev.target.value;
+  renderSemaine();
+});
+
+document.getElementById("week-list").addEventListener("click", function (ev) {
+  const b = ev.target.closest("[data-open]");
+  if (!b) return;
+  ui.childId = b.getAttribute("data-open");
+  showScreen("fiche");
+});
+
+/* --- fiche : assiduité --- */
+function setDay(i, m) {
+  const f = getFiche(ui.childId, ui.weekId, true);
+  f.attendance[i] = m;
+  f.updatedAt = Date.now();
+  const b = document.querySelector('#fiche-days [data-day="' + i + '"]');
+  if (b) {
+    const d = new Date(weekMonday(ui.weekId)); d.setDate(d.getDate() + i);
+    b.setAttribute("data-m", m);
+    b.setAttribute("aria-label", WEEKDAYS[i].short + " " + d.getDate() + " : " + dayMarkLabel(m));
+    b.querySelector(".mk").textContent = m || "–";
+  }
+  saveSoon();
+}
+document.getElementById("fiche-days").addEventListener("click", function (ev) {
+  const b = ev.target.closest("[data-day]");
+  if (!b) return;
+  const i = Number(b.getAttribute("data-day"));
+  const f = getFiche(ui.childId, ui.weekId, true);
+  const order = ["", "P", "A", "R"];
+  const cur = f.attendance[i] || "";
+  setDay(i, order[(order.indexOf(cur) + 1) % order.length]);
+});
+document.getElementById("btn-all-present").addEventListener("click", function () {
+  for (let i = 0; i < 5; i++) setDay(i, "P");
+  toast("Semaine marquée présente");
+});
+document.getElementById("btn-clear-days").addEventListener("click", function () {
+  for (let i = 0; i < 5; i++) setDay(i, "");
+});
+
+/* --- fiche : domaines --- */
+function recomposeIfNeeded(f, domId) {
+  const d = domainEntry(f, domId);
+  if (!d.edited) d.text = composeDomain(f, domId);
+  const c = f.closing;
+  if (c && !c.edited) c.text = composeClosing(f, currentChild());
+}
+function addKeyword(domId, raw) {
+  const word = (raw || "").trim().replace(/\s+/g, " ");
+  if (!word) return;
+  const f = getFiche(ui.childId, ui.weekId, true);
+  const d = domainEntry(f, domId);
+  if (d.kws.indexOf(word) >= 0) { toast("Mot déjà ajouté"); return; }
+  if (d.kws.length >= 3) { toast("Trois mots suffisent : retirez-en un d'abord"); return; }
+  d.kws.push(word);
+  recomposeIfNeeded(f, domId);
+  saveSoon();
+  refreshDomain(domId);
+  refreshClosing();
+}
+document.getElementById("fiche-domains").addEventListener("click", function (ev) {
+  const card = ev.target.closest(".dom");
+  if (!card) return;
+  const domId = card.getAttribute("data-dom");
+  const f = getFiche(ui.childId, ui.weekId, true);
+  const d = domainEntry(f, domId);
+
+  const lvl = ev.target.closest("[data-level]");
+  if (lvl) {
+    d.level = lvl.getAttribute("data-level");
+    recomposeIfNeeded(f, domId);
+    saveSoon();
+    refreshDomain(domId);
+    refreshClosing();
+    return;
+  }
+  const chip = ev.target.closest("[data-kw]");
+  if (chip) {
+    const k = chip.getAttribute("data-kw");
+    const i = d.kws.indexOf(k);
+    if (i >= 0) d.kws.splice(i, 1);
+    else {
+      if (d.kws.length >= 3) { toast("Trois mots suffisent : retirez-en un d'abord"); return; }
+      d.kws.push(k);
+    }
+    recomposeIfNeeded(f, domId);
+    saveSoon();
+    refreshDomain(domId);
+    refreshClosing();
+    return;
+  }
+  if (ev.target.closest("[data-kwadd]")) {
+    const inp = card.querySelector("[data-kwinput]");
+    addKeyword(domId, inp ? inp.value : "");
+    return;
+  }
+  if (ev.target.closest("[data-regen]")) {
+    const prev = d.tpl;
+    d.edited = false;
+    d.text = composeDomain(f, domId, prev);
+    saveSoon();
+    refreshDomain(domId);
+    return;
+  }
+});
+document.getElementById("fiche-domains").addEventListener("keydown", function (ev) {
+  if (ev.key !== "Enter") return;
+  const inp = ev.target.closest("[data-kwinput]");
+  if (!inp) return;
+  ev.preventDefault();
+  const card = inp.closest(".dom");
+  addKeyword(card.getAttribute("data-dom"), inp.value);
+});
+document.getElementById("fiche-domains").addEventListener("input", function (ev) {
+  const ta = ev.target.closest("[data-text]");
+  if (!ta) return;
+  const card = ta.closest(".dom");
+  const f = getFiche(ui.childId, ui.weekId, true);
+  const d = domainEntry(f, card.getAttribute("data-dom"));
+  d.text = ta.value;
+  d.edited = true;
+  const flag = card.querySelector("[data-editedflag]");
+  if (flag && !flag.textContent.trim()) flag.innerHTML = '<span class="edited">modifiée</span>';
+  saveSoon();
+});
+
+/* --- fiche : mot personnel et navigation --- */
+document.getElementById("fiche-closing").addEventListener("input", function (ev) {
+  const f = getFiche(ui.childId, ui.weekId, true);
+  f.closing.text = ev.target.value;
+  f.closing.edited = true;
+  updateClosingState();
+  saveSoon();
+});
+document.getElementById("btn-regen-closing").addEventListener("click", function () {
+  const f = getFiche(ui.childId, ui.weekId, true);
+  f.closing.edited = false;
+  f.closing.text = composeClosing(f, currentChild());
+  saveSoon();
+  refreshClosing();
+});
+document.getElementById("fiche-back").addEventListener("click", function () { showScreen("semaine"); });
+document.getElementById("fiche-preview").addEventListener("click", function () {
+  ui.apercu = ui.childId;
+  showScreen("apercu");
+});
+document.getElementById("fiche-goto-preview").addEventListener("click", function () {
+  ui.apercu = ui.childId;
+  showScreen("apercu");
+});
+
+/* --- aperçu --- */
+document.getElementById("apercu-select").addEventListener("change", function (ev) {
+  ui.apercu = ev.target.value;
+  renderApercu();
+});
+document.getElementById("btn-print").addEventListener("click", doPrint);
+
+/* --- sauvegarde fichier --- */
+document.getElementById("btn-export").addEventListener("click", function () {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "bulletins-classe-" + isoDate(new Date()) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  toast("Fichier exporté");
+});
+document.getElementById("btn-import").addEventListener("click", function () {
+  document.getElementById("file-import").click();
+});
+document.getElementById("file-import").addEventListener("change", function (ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    let data = null;
+    try { data = JSON.parse(String(reader.result)); } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.children) || typeof data.fiches !== "object") {
+      toast("Fichier illisible : import annulé");
+      ev.target.value = "";
+      return;
+    }
+    openModal({
+      title: "Remplacer les données ?",
+      lead: "Le fichier contient " + data.children.length + " enfant(s). Les données actuelles de cet appareil seront remplacées.",
+      confirm: "Importer",
+      danger: true,
+      onConfirm: function () {
+        state.settings = Object.assign({ ecole: "", classe: "", groupe: "", enseignante: "" }, data.settings || {});
+        state.children = data.children;
+        state.fiches = data.fiches || {};
+        if (!childById(ui.childId)) ui.childId = null;
+        ui.apercu = "all";
+        save(true);
+        renderEnfants();
+        toast("Données importées");
+      }
+    });
+    ev.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+/* --- redimensionnement : recalcul de l'échelle des pages A4 --- */
+let rzTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(rzTimer);
+  rzTimer = setTimeout(function () { if (ui.screen === "apercu") fitSheets(); }, 150);
+});
+window.addEventListener("beforeprint", fitSheets);
+window.addEventListener("afterprint", function () { if (ui.screen === "apercu") fitSheets(); });
+
+/* ============================================================
+   9. Démarrage
+   ============================================================ */
+
+(function init() {
+  const ok = storageOK();
+  if (!ok) showStorageWarning();
+  loadState();
+  ui.weekId = weekIdFor(new Date());
+  if (state.children.length) ui.childId = state.children[0].id;
+  showScreen("enfants");
+  const n = document.getElementById("save-note");
+  if (n) n.textContent = ok
+    ? "Enregistrement automatique sur cet appareil."
+    : "Stockage local bloqué : utilisez l'export pour conserver le travail.";
+})();
+</script>
+</body>
+</html>
